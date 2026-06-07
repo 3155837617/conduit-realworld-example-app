@@ -61,9 +61,49 @@ module.exports = {
 
     await queryInterface.bulkInsert("Articles", articles, {});
     console.log("Seeded " + articles.length + " articles with rich content.");
+
+    // Seed tags for the articles
+    const tagNames = [
+      "AI", "开发效率", "JavaScript", "Node.js", "API", "Testing", "前端",
+    ];
+    const tags = tagNames.map((name) => ({ name }));
+    await queryInterface.bulkInsert("Tags", tags, {});
+    console.log("Seeded " + tags.length + " tags.");
+
+    // Look up article IDs by slug
+    const slugList = articles.map((a) => `'${a.slug}'`).join(", ");
+    const [seededArticles] = await queryInterface.sequelize.query(
+      `SELECT id, slug FROM "Articles" WHERE slug IN (${slugList})`,
+    );
+    const articleById = {};
+    for (const row of seededArticles) {
+      articleById[row.slug] = row.id;
+    }
+
+    // Tag-article associations
+    const tagList = [
+      { tagName: "AI", slug: "ru-he-gao-xiao-shi-yong-ai-zhu-shou-ti-gao-kai-fa-xiao-lu" },
+      { tagName: "开发效率", slug: "ru-he-gao-xiao-shi-yong-ai-zhu-shou-ti-gao-kai-fa-xiao-lu" },
+      { tagName: "JavaScript", slug: "ru-he-gao-xiao-shi-yong-ai-zhu-shou-ti-gao-kai-fa-xiao-lu" },
+      { tagName: "Node.js", slug: "building-scalable-rest-apis-with-nodejs-and-express" },
+      { tagName: "API", slug: "building-scalable-rest-apis-with-nodejs-and-express" },
+      { tagName: "JavaScript", slug: "building-scalable-rest-apis-with-nodejs-and-express" },
+      { tagName: "Testing", slug: "modern-frontend-testing-strategies-from-unit-to-e2e" },
+      { tagName: "前端", slug: "modern-frontend-testing-strategies-from-unit-to-e2e" },
+      { tagName: "JavaScript", slug: "modern-frontend-testing-strategies-from-unit-to-e2e" },
+    ];
+
+    const tagListRows = tagList.map((t) => ({
+      tagName: t.tagName,
+      articleId: articleById[t.slug],
+    }));
+    await queryInterface.bulkInsert("TagList", tagListRows, {});
+    console.log("Seeded " + tagListRows.length + " tag-article associations.");
   },
 
   async down(queryInterface, Sequelize) {
+    await queryInterface.bulkDelete("TagList", null, {});
+    await queryInterface.bulkDelete("Tags", null, {});
     await queryInterface.bulkDelete("Articles", null, {});
   },
 };
