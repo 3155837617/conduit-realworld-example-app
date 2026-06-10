@@ -12,6 +12,35 @@ function Article() {
   const { state } = useLocation();
   const [article, setArticle] = useState(state || {});
   const { title, body, tagList, createdAt, author } = article || {};
+  // 严格处理所有边界场景：username不存在、为空、全空白字符都显示?
+  const getAuthorInitial = () => {
+    if (!author?.username) return '?';
+    const trimmedUsername = author.username.trim();
+    return trimmedUsername.length > 0 ? trimmedUsername[0].toUpperCase() : '?';
+  };
+  const authorBadgeElement = (
+    <span
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: '24px',
+        height: '24px',
+        borderRadius: '50%',
+        backgroundColor: '#e9ecef',
+        color: '#212529',
+        marginRight: '6px',
+        border: 'none',
+        fontSize: '14px',
+        lineHeight: 1,
+        fontWeight: 500,
+        pointerEvents: 'none',
+        userSelect: 'none'
+      }}
+    >
+      {getAuthorInitial()}
+    </span>
+  );
   const { headers, isAuth } = useAuth();
   const navigate = useNavigate();
   const { slug } = useParams();
@@ -31,7 +60,7 @@ function Article() {
     <div className="article-page">
       <BannerContainer>
         <h1>{title}</h1>
-        <ArticleMeta author={author} createdAt={createdAt}>
+        <ArticleMeta author={author} createdAt={createdAt} authorBadge={authorBadgeElement}>
           <ArticlesButtons article={article} setArticle={setArticle} />
         </ArticleMeta>
       </BannerContainer>
@@ -47,7 +76,7 @@ function Article() {
         <hr />
 
         <div className="article-actions">
-          <ArticleMeta author={author} createdAt={createdAt}>
+          <ArticleMeta author={author} createdAt={createdAt} authorBadge={authorBadgeElement}>
             <ArticlesButtons article={article} setArticle={setArticle} />
           </ArticleMeta>
         </div>
